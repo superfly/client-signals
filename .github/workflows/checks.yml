@@ -65,7 +65,9 @@ jobs:
 
   python-test:
     name: python test
-    runs-on: ubuntu-latest
+    # setup-python has no Python 3.9 build for Ubuntu 26.04, which ubuntu-latest
+    # now is. 3.9 is the package's requires-python floor, so test it on 24.04.
+    runs-on: ubuntu-24.04
     steps:
       - uses: actions/checkout@v7.0.0
       - uses: actions/setup-python@v6
