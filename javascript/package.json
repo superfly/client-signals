@@ -21,7 +21,7 @@
     "test": "node --test"
   },
   "engines": {
-    "node": ">=20"
+    "node": ">=20.16"
   },
   "license": "Apache-2.0",
   "repository": {

@@ -1,5 +1,5 @@
 import assert from "node:assert/strict";
-import { mkdtempSync, writeFileSync } from "node:fs";
+import { mkdtempSync, readFileSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import test from "node:test";
@@ -94,6 +94,60 @@ test("regular files are not interactive", () => {
   writeFileSync(file, "");
   assert.equal(isInteractiveFileForTest(file), false);
 });
+
+test("the runtime module has no static imports, so it loads without Node", () => {
+  const source = readFileSync(new URL("../src/index.js", import.meta.url), "utf8");
+  assert.doesNotMatch(source, /^\s*import\b/m);
+  assert.doesNotMatch(source, /\bimport\s*\(/);
+  assert.doesNotMatch(source, /\brequire\s*\(/);
+});
+
+test("detect falls back to defaults where there is no process", () => {
+  withGlobalProcess(undefined, () => {
+    assert.deepEqual(detect(), {
+      interactive: false,
+      parent: "other",
+      agent: "",
+      agentSource: "",
+      ci: false,
+    });
+  });
+});
+
+test("detect reads markers from a runtime's own process.env", () => {
+  withGlobalProcess({ env: { CLAUDECODE: "1", CI: "true" } }, () => {
+    assert.deepEqual(detect(), {
+      interactive: false,
+      parent: "other",
+      agent: "claude-code",
+      agentSource: "env:CLAUDECODE",
+      ci: true,
+    });
+  });
+});
+
+test("detect treats an environment that throws on access as empty", () => {
+  const env = new Proxy({}, {
+    get() { throw new Error("env access denied"); },
+    getOwnPropertyDescriptor() { throw new Error("env access denied"); },
+    has() { throw new Error("env access denied"); },
+  });
+  withGlobalProcess({ env }, () => {
+    const signals = detect();
+    assert.equal(signals.agent, "");
+    assert.equal(signals.ci, false);
+  });
+});
+
+function withGlobalProcess(value, fn) {
+  const descriptor = Object.getOwnPropertyDescriptor(globalThis, "process");
+  Object.defineProperty(globalThis, "process", { value, configurable: true, writable: true });
+  try {
+    fn();
+  } finally {
+    Object.defineProperty(globalThis, "process", descriptor);
+  }
+}
 
 function withCleanAgentEnv(fn) {
   const saved = new Map();
