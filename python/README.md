@@ -10,7 +10,7 @@ pip install client-signals
 
 Import as `client_signals`.
 
-Requires Python 3.9 or newer.
+Requires Python 3.10 or newer.
 
 ## Usage
 

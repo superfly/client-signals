@@ -7,7 +7,7 @@ Python-specific notes for agents working in `python/`.
 This directory is the PyPI package `client-signals`, imported as
 `client_signals`.
 
-Runtime target: Python 3.9 or newer.
+Runtime target: Python 3.10 or newer.
 
 Key files:
 

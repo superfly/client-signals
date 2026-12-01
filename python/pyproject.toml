@@ -7,7 +7,7 @@ name = "client-signals"
 version = "0.0.0"
 description = "Privacy-safe client signals for CLI HTTP traffic."
 readme = "README.md"
-requires-python = ">=3.9"
+requires-python = ">=3.10"
 license = {text = "MIT"}
 
 [tool.setuptools.packages.find]
