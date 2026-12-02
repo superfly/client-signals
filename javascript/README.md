@@ -9,11 +9,7 @@ vendoring this directory and referencing the vendored copy as a local
 dependency. The package manifest is marked private to prevent accidental
 publication.
 
-Requires Node.js 20.16 or newer for full detection. The module has no static
-imports of Node built-ins, so it also loads in runtimes without them, such as
-Convex, Cloudflare Workers, Deno and browsers. There, `detect()` reports what
-it can: agent and CI markers from the runtime's `process.env` if it has one,
-otherwise not interactive, parent `other`, no agent and no CI.
+Requires Node.js 20 or newer.
 
 ## Usage
 
