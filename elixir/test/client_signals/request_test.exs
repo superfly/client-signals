@@ -21,6 +21,22 @@ defmodule ClientSignals.RequestTest do
     end
   end
 
+  test "integration/2 follows shared integration fixtures" do
+    for case <- fixture("integration-fixtures.json") do
+      headers = case["headers"]
+
+      assert Request.integration(
+               headers["Fly-Client-Interactive"],
+               headers["Fly-Client-Integration"]
+             ) == case["want"],
+             case["name"]
+    end
+  end
+
+  test "known integrations match the shared spec" do
+    assert Request.known_integrations() == fixture("integrations.json")["integrations"]
+  end
+
   test "tracked_route/4 follows shared route fixtures" do
     for case <- fixture("route-fixtures.json") do
       assert Request.tracked_route(

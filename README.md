@@ -47,6 +47,14 @@ the bounded `mcp` operator and a client label from
 [spec/mcp-clients.json](spec/mcp-clients.json). See
 [docs/mcp-clients.md](docs/mcp-clients.md) for the evidence behind each rule.
 
+Marketplace plugins that configure an MCP server can send static
+`Fly-Client-*` headers instead, and name themselves with
+`Fly-Client-Integration`. The Go, Elixir and Ruby packages classify that
+header into a bounded `integration` label from
+[spec/integrations.json](spec/integrations.json), which the canonical counter
+carries, so a plugin's traffic can be counted apart from the same agent set up
+by hand.
+
 ## Shared contract
 
 All implementations must preserve these invariants:

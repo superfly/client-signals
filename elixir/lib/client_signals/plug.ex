@@ -30,6 +30,7 @@ if Code.ensure_loaded?(Plug.Conn) and Code.ensure_loaded?(OpenTelemetry.Tracer) 
     @agent_header "fly-client-agent"
     @agent_source_header "fly-client-agent-source"
     @ci_header "fly-client-ci"
+    @integration_header "fly-client-integration"
     @user_agent_header "user-agent"
     @vendor_client_header "x-anthropic-client"
 
@@ -191,6 +192,13 @@ if Code.ensure_loaded?(Plug.Conn) and Code.ensure_loaded?(OpenTelemetry.Tracer) 
           labels =
             conn
             |> classify(mcp_route?)
+            |> Map.put(
+              :integration,
+              ClientSignals.Request.integration(
+                first_req_header(conn, @interactive_header),
+                first_req_header(conn, @integration_header)
+              )
+            )
             |> Map.put(:service, opts.service)
             |> Map.put(:route, route)
 

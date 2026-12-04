@@ -16,7 +16,7 @@ if Code.ensure_loaded?(PromEx.Plugin) do
             event_name: [:client_signals, :request],
             measurement: :count,
             description: "Requests classified by coarse client signals",
-            tags: [:service, :route, :operator, :agent]
+            tags: [:service, :route, :operator, :agent, :integration]
           )
         ]
       )

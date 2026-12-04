@@ -75,6 +75,22 @@ func TestKnownMarkers_MatchSharedSpec(t *testing.T) {
 	}
 }
 
+func TestKnownIntegrations_MatchSharedSpec(t *testing.T) {
+	var spec struct {
+		Integrations []string `json:"integrations"`
+	}
+	readSpecFixture(t, "integrations.json", &spec)
+
+	if len(spec.Integrations) != len(knownIntegrations) {
+		t.Fatalf("integration count = %d, want %d", len(knownIntegrations), len(spec.Integrations))
+	}
+	for _, integration := range spec.Integrations {
+		if _, ok := knownIntegrations[integration]; !ok {
+			t.Fatalf("knownIntegrations is missing %q", integration)
+		}
+	}
+}
+
 func TestMCPClientRules_MatchSharedSpec(t *testing.T) {
 	var spec struct {
 		Rules []mcpClientRuleFixture `json:"rules"`

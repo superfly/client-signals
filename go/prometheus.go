@@ -33,7 +33,7 @@ func NewRequestCounter(service string, trackedRoutePrefixes []string) *RequestCo
 				Name: RequestMetricName,
 				Help: requestMetricHelp,
 			},
-			[]string{"service", "route", "operator", "agent"},
+			[]string{"service", "route", "operator", "agent", "integration"},
 		),
 	}
 }
@@ -78,6 +78,7 @@ func (c *RequestCounter) observe(
 		route,
 		classification.Operator,
 		classification.Agent,
+		RequestIntegration(req.Header),
 	).Inc()
 
 	return true

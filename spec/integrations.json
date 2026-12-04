@@ -1,0 +1,6 @@
+{
+  "integrations": [
+    "claude-plugin",
+    "codex-plugin"
+  ]
+}

@@ -20,7 +20,8 @@ fly_client_signals_requests_total{
   service,
   route,
   operator,
-  agent
+  agent,
+  integration
 }
 ```
 
@@ -79,6 +80,37 @@ visibility into CI requests driven by known agents.
 
 `Fly-Client-Parent` and `Fly-Client-Agent-Source` must not affect either
 classification field.
+
+## Integration
+
+`Fly-Client-Integration` names the integration a request came through, such
+as a marketplace plugin that configures an MCP server with static headers.
+Client libraries never emit it; it exists so traffic from an integration can
+be told apart from the same agent configured by hand, which sends no
+`Fly-Client-*` headers at all. A plugin sends it alongside the sentinel and
+its agent, for example:
+
+```json
+{
+  "Fly-Client-Interactive": "false",
+  "Fly-Client-Agent": "claude-code",
+  "Fly-Client-Integration": "claude-plugin"
+}
+```
+
+The bounded `integration` value is:
+
+- `none` when the instrumentation sentinel is missing or invalid, or the
+  header is missing or fails the same sanitization as an agent declaration
+  (so a version such as `claude-plugin/2.0.1` is invalid);
+- the normalized name when it is in `integrations.json`;
+- `other` for any other valid name.
+
+It is independent of `operator` and `agent`, and of MCP classification: an
+uninstrumented request is `none` even on an MCP route. Callers that build the
+counter's labels themselves, rather than through a package's request
+collector or plug, report `none`. The results must match
+`integration-fixtures.json`.
 
 ## MCP client identity (opt-in, inferred)
 
@@ -239,4 +271,5 @@ Requests outside the configured prefixes are not observed.
 - Never read secret-shaped or per-user MCP inputs, such as `Authorization`,
   `X-OpenAI-Session`, `X-OpenAI-Subject`, or `openai/*` `_meta` keys.
 - Keep `service` to one bounded value per service deployment.
+- Never place an unknown integration name in `integration`; use `other`.
 - Do not add Parent or agent-source values as labels.

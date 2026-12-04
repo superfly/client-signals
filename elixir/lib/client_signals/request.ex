@@ -47,6 +47,29 @@ defmodule ClientSignals.Request do
     end
   end
 
+  # Mirrors ../spec/integrations.json.
+  @known_integrations ~w(claude-plugin codex-plugin)
+
+  @doc false
+  def known_integrations, do: @known_integrations
+
+  @doc """
+  Classifies the `Fly-Client-Integration` header into a bounded label.
+
+  Returns a known integration, `"other"` for a valid sanitized name outside
+  the table, or `"none"` when the header is missing or invalid or the
+  `interactive` sentinel is, so an uninstrumented request has no integration.
+  """
+  def integration(interactive, integration) do
+    with {:ok, _interactive?} <- parse_bool(interactive),
+         true <- is_binary(integration),
+         {integration, true} <- ClientSignals.sanitize_invoked_by(integration) do
+      if integration in @known_integrations, do: integration, else: @agent_other
+    else
+      _ -> @agent_none
+    end
+  end
+
   @doc """
   Returns a bounded route metric label and whether the request is tracked.
 

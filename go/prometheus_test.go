@@ -20,6 +20,7 @@ func TestRequestCounterObserve(t *testing.T) {
 	req := httptest.NewRequest(http.MethodPost, "/v1/apps/example/machines", nil)
 	req.Header.Set("Fly-Client-Interactive", "false")
 	req.Header.Set("Fly-Client-Agent", "codex")
+	req.Header.Set("Fly-Client-Integration", "codex-plugin")
 
 	if !counter.Observe(req, "/v1/apps/{app_name}/machines") {
 		t.Fatal("Observe() = false, want true")
@@ -28,7 +29,7 @@ func TestRequestCounterObserve(t *testing.T) {
 	const want = `
 # HELP fly_client_signals_requests_total Requests classified by coarse client signals
 # TYPE fly_client_signals_requests_total counter
-fly_client_signals_requests_total{agent="codex",operator="agent",route="POST /v1/apps/{app_name}/machines",service="flaps"} 1
+fly_client_signals_requests_total{agent="codex",integration="codex-plugin",operator="agent",route="POST /v1/apps/{app_name}/machines",service="flaps"} 1
 `
 	if err := testutil.GatherAndCompare(registry, strings.NewReader(want), RequestMetricName); err != nil {
 		t.Fatal(err)
@@ -83,10 +84,10 @@ func TestRequestCounterObserveMCP(t *testing.T) {
 	const want = `
 # HELP fly_client_signals_requests_total Requests classified by coarse client signals
 # TYPE fly_client_signals_requests_total counter
-fly_client_signals_requests_total{agent="claude-code",operator="mcp",route="POST /mcp",service="flyio-mcp"} 1
-fly_client_signals_requests_total{agent="none",operator="interactive",route="POST /mcp",service="flyio-mcp"} 1
-fly_client_signals_requests_total{agent="none",operator="uninstrumented",route="POST /mcp",service="flyio-mcp"} 1
-fly_client_signals_requests_total{agent="other",operator="mcp",route="POST /mcp",service="flyio-mcp"} 1
+fly_client_signals_requests_total{agent="claude-code",integration="none",operator="mcp",route="POST /mcp",service="flyio-mcp"} 1
+fly_client_signals_requests_total{agent="none",integration="none",operator="interactive",route="POST /mcp",service="flyio-mcp"} 1
+fly_client_signals_requests_total{agent="none",integration="none",operator="uninstrumented",route="POST /mcp",service="flyio-mcp"} 1
+fly_client_signals_requests_total{agent="other",integration="none",operator="mcp",route="POST /mcp",service="flyio-mcp"} 1
 `
 	if err := testutil.GatherAndCompare(registry, strings.NewReader(want), RequestMetricName); err != nil {
 		t.Fatal(err)

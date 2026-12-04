@@ -27,10 +27,13 @@ defmodule ClientSignals.RequestMetricsTest do
 
     ClientSignals.RequestMetrics.observe(labels)
 
+    # Callers that build their own labels get the default integration.
+    expected = Map.put(labels, :integration, "none")
+
     assert_receive {
       [:client_signals, :request],
       %{count: 1},
-      ^labels
+      ^expected
     }
   end
 
@@ -38,7 +41,7 @@ defmodule ClientSignals.RequestMetricsTest do
     %{metrics: [metric]} = ClientSignals.PromExPlugin.event_metrics([])
 
     assert metric.name == [:fly, :client_signals, :requests, :total]
-    assert metric.tags == [:service, :route, :operator, :agent]
+    assert metric.tags == [:service, :route, :operator, :agent, :integration]
   end
 
   def handle_event(event, measurements, metadata, test_pid) do

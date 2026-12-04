@@ -139,7 +139,8 @@ defmodule ClientSignals.PlugTest do
       conn =
         build_conn([
           {"fly-client-interactive", "false"},
-          {"fly-client-agent", "codex"}
+          {"fly-client-agent", "codex"},
+          {"fly-client-integration", "codex-plugin"}
         ])
         |> ClientSignalsPlug.call(opts)
         |> Plug.Conn.send_resp(200, "ok")
@@ -151,7 +152,8 @@ defmodule ClientSignals.PlugTest do
                         service: "sprites-api",
                         route: "GET /v1/sprites/:name",
                         operator: "agent",
-                        agent: "codex"
+                        agent: "codex",
+                        integration: "codex-plugin"
                       }}
     end
 
@@ -186,7 +188,8 @@ defmodule ClientSignals.PlugTest do
           service: "ui-ex",
           route: "GET /api/v1/organizations/:org_slug",
           operator: "interactive",
-          agent: "none"
+          agent: "none",
+          integration: "none"
         }
       }
     end

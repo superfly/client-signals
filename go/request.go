@@ -72,6 +72,37 @@ func ClassifyRequestHeaders(header http.Header) RequestClassification {
 	}
 }
 
+// RequestIntegrationHeader names the integration that sent a request, such
+// as a marketplace plugin's static MCP server headers. Client libraries never
+// emit it.
+const RequestIntegrationHeader = DefaultHeaderPrefix + "-Client-Integration"
+
+// knownIntegrations mirrors spec/integrations.json.
+var knownIntegrations = map[string]struct{}{
+	"claude-plugin": {},
+	"codex-plugin":  {},
+}
+
+// RequestIntegration returns the bounded integration metric label for an
+// incoming request: a known name from spec/integrations.json, "other" for a
+// valid sanitized name outside it, or "none" when the header is missing or
+// invalid or the request is uninstrumented.
+func RequestIntegration(header http.Header) string {
+	if _, ok := parseRequestBool(header.Get(DefaultHeaderPrefix + "-Client-Interactive")); !ok {
+		return RequestAgentNone
+	}
+
+	integration, ok := sanitizeInvokedBy(header.Get(RequestIntegrationHeader))
+	if !ok {
+		return RequestAgentNone
+	}
+	if _, ok := knownIntegrations[integration]; ok {
+		return integration
+	}
+
+	return RequestAgentOther
+}
+
 // TrackedRoute returns the bounded route metric label for a request and
 // whether it should be recorded. A matched route template is preferred. For an
 // unmatched request, requestPath is used only to determine whether the request

@@ -16,6 +16,16 @@ class ClientSignalsRequestTest < Minitest::Test
     end
   end
 
+  def test_integration_matches_the_shared_fixtures
+    fixture("integration-fixtures.json").each do |f|
+      assert_equal f["want"], Request.integration_headers(f["headers"]), f["name"]
+    end
+  end
+
+  def test_known_integrations_match_the_shared_spec
+    assert_equal fixture("integrations.json")["integrations"], Request::KNOWN_INTEGRATIONS
+  end
+
   def test_mcp_client_labels_match_the_shared_spec
     want = fixture("mcp-clients.json")["rules"].map { |rule| rule["client"] }.uniq
 

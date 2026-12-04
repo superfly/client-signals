@@ -30,6 +30,10 @@ module ClientSignals
     INTERACTIVE_HEADER = "Fly-Client-Interactive"
     AGENT_HEADER = "Fly-Client-Agent"
     CI_HEADER = "Fly-Client-CI"
+    INTEGRATION_HEADER = "Fly-Client-Integration"
+
+    # Mirrors ../spec/integrations.json.
+    KNOWN_INTEGRATIONS = %w[claude-plugin codex-plugin].freeze
 
     TRUE_VALUES = %w[1 t true].freeze
     FALSE_VALUES = %w[0 f false].freeze
@@ -84,6 +88,24 @@ module ClientSignals
     # and ActionDispatch::Http::Headers alike.
     def classify_headers(headers)
       classify(headers[INTERACTIVE_HEADER], headers[AGENT_HEADER], headers[CI_HEADER])
+    end
+
+    # The bounded integration label for the Fly-Client-Integration header: a
+    # known integration, "other" for a well-formed name outside the table, or
+    # "none" when the header is missing or invalid or the request is
+    # uninstrumented.
+    def integration(interactive, integration)
+      return AGENT_NONE if parse_bool(interactive).nil?
+
+      name, ok = ClientSignals.sanitize_invoked_by(integration)
+      return AGENT_NONE unless ok
+
+      KNOWN_INTEGRATIONS.include?(name) ? name : AGENT_OTHER
+    end
+
+    # integration, reading the headers the way classify_headers does.
+    def integration_headers(headers)
+      integration(headers[INTERACTIVE_HEADER], headers[INTEGRATION_HEADER])
     end
 
     # Returns [route_label, tracked]. A matched route template is always

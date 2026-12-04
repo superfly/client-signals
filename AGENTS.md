@@ -57,6 +57,10 @@ When working inside a language package, also read that package's
   bounded label, `other`, or nothing, never a raw User-Agent or clientInfo
   name. It is only applied on routes a service declares as MCP routes.
 
+- **Integration changes start in `spec/integrations.json`**, then get
+  mirrored into the Go, Elixir and Ruby request classifiers, with fixtures in
+  `spec/integration-fixtures.json`.
+
 ## Working in this repo
 
 Run all package tests:

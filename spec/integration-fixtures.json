@@ -1,0 +1,59 @@
+[
+  {
+    "name": "claude plugin manifest headers",
+    "headers": {
+      "Fly-Client-Interactive": "false",
+      "Fly-Client-Agent": "claude-code",
+      "Fly-Client-Integration": "claude-plugin"
+    },
+    "want": "claude-plugin"
+  },
+  {
+    "name": "known integration is normalized",
+    "headers": {
+      "Fly-Client-Interactive": "false",
+      "Fly-Client-Integration": "  Codex-Plugin "
+    },
+    "want": "codex-plugin"
+  },
+  {
+    "name": "unknown sanitized integration is bounded",
+    "headers": {
+      "Fly-Client-Interactive": "false",
+      "Fly-Client-Integration": "my-plugin"
+    },
+    "want": "other"
+  },
+  {
+    "name": "invalid integration is ignored",
+    "headers": {
+      "Fly-Client-Interactive": "false",
+      "Fly-Client-Integration": "claude-plugin/2.0.1"
+    },
+    "want": "none"
+  },
+  {
+    "name": "missing integration",
+    "headers": {
+      "Fly-Client-Interactive": "false",
+      "Fly-Client-Agent": "claude-code"
+    },
+    "want": "none"
+  },
+  {
+    "name": "uninstrumented request ignores integration",
+    "headers": {
+      "Fly-Client-Agent": "claude-code",
+      "Fly-Client-Integration": "claude-plugin"
+    },
+    "want": "none"
+  },
+  {
+    "name": "invalid sentinel ignores integration",
+    "headers": {
+      "Fly-Client-Interactive": "maybe",
+      "Fly-Client-Integration": "claude-plugin"
+    },
+    "want": "none"
+  }
+]
