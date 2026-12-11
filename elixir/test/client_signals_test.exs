@@ -28,6 +28,23 @@ defmodule ClientSignalsTest do
     end
   end
 
+  test "ssh_env_for and ssh_set_env_option follow shared fixtures" do
+    for case <- fixture("header-fixtures.json") do
+      assert ClientSignals.ssh_env_for(case["signals"], case["prefix"]) == case["sshEnv"],
+             case["name"]
+
+      assert ClientSignals.ssh_set_env_option(case["signals"], case["prefix"]) ==
+               case["sshSetEnvOption"],
+             case["name"]
+    end
+  end
+
+  test "ssh helpers default to the Fly prefix" do
+    case = fixture("header-fixtures.json") |> hd()
+    assert ClientSignals.ssh_env_for(case["signals"]) == case["sshEnv"]
+    assert ClientSignals.ssh_set_env_option(case["signals"]) == case["sshSetEnvOption"]
+  end
+
   test "operator follows shared fixtures" do
     for case <- fixture("operator-fixtures.json") do
       assert ClientSignals.operator(case["signals"]) == case["want"], case["name"]

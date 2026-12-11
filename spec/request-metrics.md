@@ -229,6 +229,13 @@ equivalent to the same prefix without it. `/` selects every absolute path.
 
 Requests outside the configured prefixes are not observed.
 
+## SSH sessions
+
+SSH sessions carry the same signals as `LC_FLY_CLIENT_*` environment
+variables and are classified with the same rules. They are recorded on the
+same counter, with the service's usual `service` value and a fixed
+`SSH ...` route label. See [ssh-env.md](ssh-env.md).
+
 ## Cardinality requirements
 
 - Never place a raw request path in `route`.

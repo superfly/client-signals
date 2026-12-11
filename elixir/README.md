@@ -41,6 +41,13 @@ ClientSignals.apply_headers(headers, signals, "Acme")
 - `ClientSignals.apply_headers/3` merges signal headers into a map.
 - `ClientSignals.user_agent_suffix/1` returns the client-signals
   User-Agent token.
+- `ClientSignals.ssh_env_for/2` returns the `LC_FLY_CLIENT_*` variables for
+  an SSH session's env requests, and `ClientSignals.ssh_set_env_option/2`
+  the matching OpenSSH `-o SetEnv=...` option value (see
+  `spec/ssh-env.md`).
+- `ClientSignals.Request.classify_ssh_env/1` classifies an SSH session from
+  the variables its client sent, with the same bounded labels as
+  `ClientSignals.Request.classify/3`.
 - `ClientSignals.operator/1` returns `ci`, `agent`, `interactive`, or
   `unknown`; precedence is in that order.
 - `ClientSignals.sanitize_invoked_by/1` and

@@ -89,6 +89,47 @@ export function applyHeaders(target, signals, prefix = DEFAULT_HEADER_PREFIX) {
   return target;
 }
 
+const SSH_ENV_FIELDS = ["INTERACTIVE", "PARENT", "AGENT", "AGENT_SOURCE", "CI"];
+
+// sshEnvName returns the SSH environment variable name for one field:
+// "Acme-Corp" and "AGENT_SOURCE" give LC_ACME_CORP_CLIENT_AGENT_SOURCE.
+function sshEnvName(prefix, field) {
+  return `LC_${prefix.replaceAll("-", "_").toUpperCase()}_CLIENT_${field}`;
+}
+
+function sshEnvPairs(signals, prefix) {
+  const values = {
+    INTERACTIVE: String(Boolean(signals.interactive)),
+    PARENT: signals.parent,
+  };
+  if (signals.agent) {
+    values.AGENT = signals.agent;
+    values.AGENT_SOURCE = signals.agentSource;
+  }
+  if (signals.ci) {
+    values.CI = "true";
+  }
+  return SSH_ENV_FIELDS.filter((field) => field in values).map((field) => [
+    sshEnvName(prefix, field),
+    values[field],
+  ]);
+}
+
+// sshEnvFor returns the LC_{PREFIX}_CLIENT_* environment variables describing
+// signals, for SSH clients to send with each session's env requests. See
+// spec/ssh-env.md.
+export function sshEnvFor(signals, prefix = DEFAULT_HEADER_PREFIX) {
+  return Object.fromEntries(sshEnvPairs(signals, prefix));
+}
+
+// sshSetEnvOption returns an OpenSSH option for `ssh -o <value>` that sends the
+// variables from sshEnvFor, whatever the client's SendEnv configuration says.
+export function sshSetEnvOption(signals, prefix = DEFAULT_HEADER_PREFIX) {
+  return `SetEnv=${sshEnvPairs(signals, prefix)
+    .map(([name, value]) => `${name}=${value}`)
+    .join(" ")}`;
+}
+
 export function userAgentSuffix(signals) {
   let suffix = `interactive=${Boolean(signals.interactive)}; parent=${signals.parent}`;
   if (signals.agent) {

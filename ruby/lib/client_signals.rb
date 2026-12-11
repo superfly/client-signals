@@ -15,6 +15,13 @@ require_relative "client_signals/version"
 # drive gating or enforcement decisions.
 module ClientSignals
   DEFAULT_HEADER_PREFIX = "Fly"
+  SSH_ENV_FIELDS = %w[INTERACTIVE PARENT AGENT AGENT_SOURCE CI].freeze
+
+  # The SSH environment variable name for one field under prefix: "Acme-Corp"
+  # and "AGENT_SOURCE" give LC_ACME_CORP_CLIENT_AGENT_SOURCE.
+  def self.ssh_env_name(prefix, field)
+    "LC_#{prefix.to_s.tr("-", "_").upcase}_CLIENT_#{field}"
+  end
 
   MAX_INVOKED_BY_LEN = 64
   INVOKED_BY_PATTERN = /\A[a-z0-9][a-z0-9-]{0,63}\z/.freeze
@@ -107,12 +114,45 @@ module ClientSignals
       target
     end
 
+    # The LC_{PREFIX}_CLIENT_* environment variables describing these signals,
+    # for an SSH client to send with each session's env requests. Each carries
+    # the same value as the matching header, and is present exactly when that
+    # header would be. See spec/ssh-env.md.
+    def ssh_env(prefix: DEFAULT_HEADER_PREFIX)
+      ssh_env_pairs(prefix).to_h
+    end
+
+    # An OpenSSH option, for `ssh -o <value>`, that sends ssh_env's variables
+    # whatever the client's SendEnv configuration says (OpenSSH 7.8+).
+    def ssh_set_env_option(prefix: DEFAULT_HEADER_PREFIX)
+      "SetEnv=" + ssh_env_pairs(prefix).map { |name, value| "#{name}=#{value}" }.join(" ")
+    end
+
     # The parenthesised token to append to an outgoing User-Agent.
     def user_agent_suffix
       suffix = "interactive=#{interactive ? "true" : "false"}; parent=#{parent}"
       suffix += "; agent=#{agent}" unless agent.nil? || agent.empty?
 
       "(#{suffix})"
+    end
+
+    private
+
+    def ssh_env_pairs(prefix)
+      values = {
+        "INTERACTIVE" => interactive ? "true" : "false",
+        "PARENT" => parent.to_s,
+      }
+
+      unless agent.nil? || agent.empty?
+        values["AGENT"] = agent
+        values["AGENT_SOURCE"] = agent_source.to_s
+      end
+
+      values["CI"] = "true" if ci
+
+      SSH_ENV_FIELDS.select { |field| values.key?(field) }
+        .map { |field| [ClientSignals.ssh_env_name(prefix, field), values[field]] }
     end
   end
 

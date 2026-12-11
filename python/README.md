@@ -38,6 +38,11 @@ client_signals.apply_headers(headers, signals, prefix="Acme")
 - `apply_headers(target, signals, prefix="Fly")` updates a mutable header
   mapping.
 - `user_agent_suffix(signals)` returns the client-signals User-Agent token.
+- `ssh_env_for(signals, prefix="Fly")` returns the `LC_FLY_CLIENT_*`
+  variables for an SSH session's env requests (see `spec/ssh-env.md`); pass
+  them to your SSH library's setenv before starting the session.
+- `ssh_set_env_option(signals, prefix="Fly")` returns the matching OpenSSH
+  `-o SetEnv=...` option value.
 - `operator(signals)` returns `ci`, `agent`, `interactive`, or `unknown`;
   precedence is in that order.
 - `Signals` is the dataclass returned by detection.

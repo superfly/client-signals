@@ -46,7 +46,17 @@ type RequestClassification struct {
 // Agent is still preserved for CI requests so aggregate metrics can expose the
 // CI+agent overlap.
 func ClassifyRequestHeaders(header http.Header) RequestClassification {
-	interactive, ok := parseRequestBool(header.Get(DefaultHeaderPrefix + "-Client-Interactive"))
+	return classifyRequestValues(
+		header.Get(DefaultHeaderPrefix+"-Client-Interactive"),
+		header.Get(DefaultHeaderPrefix+"-Client-Agent"),
+		header.Get(DefaultHeaderPrefix+"-Client-CI"),
+	)
+}
+
+// classifyRequestValues applies the shared request classification to the raw
+// Interactive, Agent, and CI values, whichever transport carried them.
+func classifyRequestValues(interactiveValue, agentValue, ciValue string) RequestClassification {
+	interactive, ok := parseRequestBool(interactiveValue)
 	if !ok {
 		return RequestClassification{
 			Operator: RequestOperatorUninstrumented,
@@ -54,8 +64,8 @@ func ClassifyRequestHeaders(header http.Header) RequestClassification {
 		}
 	}
 
-	agent := normalizeRequestAgent(header.Get(DefaultHeaderPrefix + "-Client-Agent"))
-	ci, _ := parseRequestBool(header.Get(DefaultHeaderPrefix + "-Client-CI"))
+	agent := normalizeRequestAgent(agentValue)
+	ci, _ := parseRequestBool(ciValue)
 
 	switch {
 	case ci:

@@ -48,6 +48,21 @@ defmodule ClientSignals.Request do
   end
 
   @doc """
+  Classifies an SSH session from the environment variables its client sent.
+
+  Reads `LC_FLY_CLIENT_INTERACTIVE`, `LC_FLY_CLIENT_AGENT`, and
+  `LC_FLY_CLIENT_CI` and returns the same bounded labels as `classify/3`.
+  Environment names are case-sensitive. See `spec/ssh-env.md`.
+  """
+  def classify_ssh_env(env) when is_map(env) do
+    classify(
+      Map.get(env, ClientSignals.ssh_env_name("Fly", "INTERACTIVE")),
+      Map.get(env, ClientSignals.ssh_env_name("Fly", "AGENT")),
+      Map.get(env, ClientSignals.ssh_env_name("Fly", "CI"))
+    )
+  end
+
+  @doc """
   Returns a bounded route metric label and whether the request is tracked.
 
   A matched route template is preferred. For an unmatched request, the raw

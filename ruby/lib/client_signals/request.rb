@@ -86,6 +86,17 @@ module ClientSignals
       classify(headers[INTERACTIVE_HEADER], headers[AGENT_HEADER], headers[CI_HEADER])
     end
 
+    # classify for an SSH session, reading LC_FLY_CLIENT_INTERACTIVE,
+    # LC_FLY_CLIENT_AGENT and LC_FLY_CLIENT_CI from the variables the client
+    # sent. Environment names are case-sensitive. See spec/ssh-env.md.
+    def classify_ssh_env(env)
+      classify(
+        env[ClientSignals.ssh_env_name(ClientSignals::DEFAULT_HEADER_PREFIX, "INTERACTIVE")],
+        env[ClientSignals.ssh_env_name(ClientSignals::DEFAULT_HEADER_PREFIX, "AGENT")],
+        env[ClientSignals.ssh_env_name(ClientSignals::DEFAULT_HEADER_PREFIX, "CI")],
+      )
+    end
+
     # Returns [route_label, tracked]. A matched route template is always
     # preferred; for an unmatched request the raw path decides only whether the
     # request falls under a tracked prefix and is never returned, because a raw

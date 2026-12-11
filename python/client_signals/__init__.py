@@ -10,6 +10,8 @@ from .core import (
     operator,
     reset_cached_for_test,
     sanitize_invoked_by,
+    ssh_env_for,
+    ssh_set_env_option,
     user_agent_suffix,
 )
 
@@ -25,5 +27,7 @@ __all__ = [
     "operator",
     "reset_cached_for_test",
     "sanitize_invoked_by",
+    "ssh_env_for",
+    "ssh_set_env_option",
     "user_agent_suffix",
 ]
