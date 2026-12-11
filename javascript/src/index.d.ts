@@ -39,6 +39,11 @@ export function applyHeaders<T extends SetHeaderTarget | SetTarget | Record<stri
   signals: Signals,
   prefix?: string,
 ): T;
+export function sshEnvFor(
+  signals: Signals,
+  prefix?: string,
+): Record<string, string>;
+export function sshSetEnvOption(signals: Signals, prefix?: string): string;
 export function userAgentSuffix(signals: Signals): string;
 export function operator(signals: Signals): Operator;
 export function sanitizeInvokedBy(value: unknown): [string | undefined, boolean];

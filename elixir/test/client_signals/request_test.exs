@@ -21,6 +21,16 @@ defmodule ClientSignals.RequestTest do
     end
   end
 
+  test "classify_ssh_env/1 follows shared SSH env fixtures" do
+    for case <- fixture("ssh-env-classification-fixtures.json") do
+      assert Request.classify_ssh_env(case["env"]) == %{
+               operator: case["want"]["operator"],
+               agent: case["want"]["agent"]
+             },
+             case["name"]
+    end
+  end
+
   test "tracked_route/4 follows shared route fixtures" do
     for case <- fixture("route-fixtures.json") do
       assert Request.tracked_route(

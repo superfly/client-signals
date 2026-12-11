@@ -100,6 +100,44 @@ def apply_headers(
     return target
 
 
+_SSH_ENV_FIELDS = ("INTERACTIVE", "PARENT", "AGENT", "AGENT_SOURCE", "CI")
+
+
+def _ssh_env_name(prefix: str, field: str) -> str:
+    return f"LC_{prefix.replace('-', '_').upper()}_CLIENT_{field}"
+
+
+def _ssh_env_pairs(signals: Signals | dict[str, Any], prefix: str) -> list[tuple[str, str]]:
+    values = {
+        "INTERACTIVE": str(_field(signals, "interactive")).lower(),
+        "PARENT": _field(signals, "parent"),
+    }
+    agent = _field(signals, "agent")
+    if agent:
+        values["AGENT"] = agent
+        values["AGENT_SOURCE"] = _field(signals, "agent_source", "agentSource")
+    if _field(signals, "ci"):
+        values["CI"] = "true"
+    return [(_ssh_env_name(prefix, field), values[field]) for field in _SSH_ENV_FIELDS if field in values]
+
+
+def ssh_env_for(signals: Signals | dict[str, Any], prefix: str = DEFAULT_HEADER_PREFIX) -> dict[str, str]:
+    """Return the LC_{PREFIX}_CLIENT_* variables for an SSH session's env requests.
+
+    See spec/ssh-env.md.
+    """
+    return dict(_ssh_env_pairs(signals, prefix))
+
+
+def ssh_set_env_option(signals: Signals | dict[str, Any], prefix: str = DEFAULT_HEADER_PREFIX) -> str:
+    """Return an OpenSSH option for ``ssh -o <value>`` that sends ssh_env_for's variables.
+
+    SetEnv needs OpenSSH 7.8+: older clients reject it and fail the whole
+    command, so check the client's version (``ssh -V``) first.
+    """
+    return "SetEnv=" + " ".join(f"{name}={value}" for name, value in _ssh_env_pairs(signals, prefix))
+
+
 def user_agent_suffix(signals: Signals | dict[str, Any]) -> str:
     suffix = f"interactive={str(_field(signals, 'interactive')).lower()}; parent={_field(signals, 'parent')}"
     agent = _field(signals, "agent")

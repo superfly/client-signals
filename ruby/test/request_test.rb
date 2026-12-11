@@ -16,6 +16,15 @@ class ClientSignalsRequestTest < Minitest::Test
     end
   end
 
+  def test_classify_ssh_env_matches_the_shared_fixtures
+    fixture("ssh-env-classification-fixtures.json").each do |f|
+      got = Request.classify_ssh_env(f["env"])
+
+      assert_equal f["want"]["operator"], got[:operator], f["name"]
+      assert_equal f["want"]["agent"], got[:agent], f["name"]
+    end
+  end
+
   def test_mcp_client_labels_match_the_shared_spec
     want = fixture("mcp-clients.json")["rules"].map { |rule| rule["client"] }.uniq
 
