@@ -35,6 +35,21 @@
     "want": {"operator": "ci", "agent": "other"}
   },
   {
+    "name": "mixed-case booleans are accepted",
+    "headers": {
+      "Fly-Client-Interactive": "TrUe",
+      "Fly-Client-CI": "tRuE"
+    },
+    "want": {"operator": "ci", "agent": "none"}
+  },
+  {
+    "name": "mixed-case false is accepted",
+    "headers": {
+      "Fly-Client-Interactive": "fAlSe"
+    },
+    "want": {"operator": "automated_unattributed", "agent": "none"}
+  },
+  {
     "name": "known agent takes precedence over interactive",
     "headers": {
       "Fly-Client-Interactive": "TRUE",

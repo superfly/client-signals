@@ -2,7 +2,6 @@ package clientsignals
 
 import (
 	"net/http"
-	"strconv"
 	"strings"
 )
 
@@ -135,14 +134,18 @@ var knownRequestAgents = func() map[string]struct{} {
 	return agents
 }()
 
+// parseRequestBool accepts 1, t, true, 0, f, and false in any letter case,
+// matching the Elixir and Ruby classifiers. strconv.ParseBool is not used
+// because it rejects mixed case such as "TrUe".
 func parseRequestBool(raw string) (bool, bool) {
-	if raw == "" {
+	switch strings.ToLower(strings.TrimSpace(raw)) {
+	case "1", "t", "true":
+		return true, true
+	case "0", "f", "false":
+		return false, true
+	default:
 		return false, false
 	}
-
-	value, err := strconv.ParseBool(strings.TrimSpace(raw))
-
-	return value, err == nil
 }
 
 func matchesRoutePrefix(path string, prefixes []string) bool {

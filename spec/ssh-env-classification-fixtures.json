@@ -3,6 +3,8 @@
   {"name": "invalid instrumentation sentinel", "env": {"LC_FLY_CLIENT_INTERACTIVE": "maybe", "LC_FLY_CLIENT_AGENT": "codex"}, "want": {"operator": "uninstrumented", "agent": "none"}},
   {"name": "ci takes precedence and preserves known agent", "env": {"LC_FLY_CLIENT_INTERACTIVE": "false", "LC_FLY_CLIENT_AGENT": "codex", "LC_FLY_CLIENT_AGENT_SOURCE": "env:CODEX_THREAD_ID", "LC_FLY_CLIENT_CI": "true"}, "want": {"operator": "ci", "agent": "codex"}},
   {"name": "ci preserves bounded unknown agent", "env": {"LC_FLY_CLIENT_INTERACTIVE": "0", "LC_FLY_CLIENT_AGENT": "my-agent", "LC_FLY_CLIENT_CI": "1"}, "want": {"operator": "ci", "agent": "other"}},
+  {"name": "mixed-case booleans are accepted", "env": {"LC_FLY_CLIENT_INTERACTIVE": "TrUe", "LC_FLY_CLIENT_CI": "tRuE"}, "want": {"operator": "ci", "agent": "none"}},
+  {"name": "mixed-case false is accepted", "env": {"LC_FLY_CLIENT_INTERACTIVE": "fAlSe"}, "want": {"operator": "automated_unattributed", "agent": "none"}},
   {"name": "known agent takes precedence over interactive", "env": {"LC_FLY_CLIENT_INTERACTIVE": "TRUE", "LC_FLY_CLIENT_AGENT": "Claude-Code"}, "want": {"operator": "agent", "agent": "claude-code"}},
   {"name": "grok is a known agent", "env": {"LC_FLY_CLIENT_INTERACTIVE": "false", "LC_FLY_CLIENT_AGENT": "grok"}, "want": {"operator": "agent", "agent": "grok"}},
   {"name": "unknown sanitized declaration is bounded", "env": {"LC_FLY_CLIENT_INTERACTIVE": "false", "LC_FLY_CLIENT_AGENT": "my-agent"}, "want": {"operator": "agent", "agent": "other"}},
