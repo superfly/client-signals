@@ -62,7 +62,9 @@ Signals are still detected once per process. Sending them is per session.
   ```
 
   `SetEnv` (OpenSSH 7.8 and later) sends the variables whatever the client's
-  `SendEnv` configuration says. Variables are emitted in the fixed order
+  `SendEnv` configuration says. Older clients reject `SetEnv` as a bad
+  configuration option and fail the whole command, so a caller must check
+  the client's version (`ssh -V`) and leave the option out below 7.8. Variables are emitted in the fixed order
   Interactive, Parent, Agent, Agent-Source, CI. Every value is a boolean, a
   finite bucket, a sanitized agent name, or an `env:NAME` source, so none
   needs quoting. `ssh_config` generally uses the first value it obtains for a
@@ -113,7 +115,8 @@ the results in `ssh-env-classification-fixtures.json`.
 ## Counting
 
 Record one observation on the canonical counter
-(`fly_client_signals_requests_total`) per session request: when the client
+(`fly_client_signals_requests_total`, through `RequestCounter.ObserveSSH` in
+Go) per session request: when the client
 asks for a shell, runs a command, or opens a subsystem. Do not record one
 per `env` request.
 
@@ -139,7 +142,13 @@ counts.
 
 Unless the server removes them, these variables become part of the
 environment of the remote shell or command. Their values are non-identifying
-by contract, so passing them through is harmless, and it does not distort
-nested detection: detection reads `FLY_INVOKED_BY`, `AGENT`, the marker
-table, and `CI`, never `LC_*_CLIENT_*`. A server may still remove them before
-starting the remote process.
+by contract, and local detection never reads them: it reads
+`FLY_INVOKED_BY`, `AGENT`, the marker table, and `CI`, never
+`LC_*_CLIENT_*`.
+
+They do distort nested SSH sessions. A stock `SendEnv LC_*` client
+configuration forwards the `LC_` variables in its environment, so an `ssh`
+started from the remote shell (by a person, a script, or cron) would carry
+the first client's signals to the next server, which would classify that hop
+with them. Servers should therefore remove every `LC_*_CLIENT_*` variable
+before starting the remote process.

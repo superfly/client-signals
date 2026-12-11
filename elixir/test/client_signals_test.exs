@@ -45,6 +45,18 @@ defmodule ClientSignalsTest do
     assert ClientSignals.ssh_set_env_option(case["signals"]) == case["sshSetEnvOption"]
   end
 
+  test "ssh helpers treat a map without an agent as no agent" do
+    signals = %{interactive: true, parent: "node"}
+
+    assert ClientSignals.ssh_env_for(signals) == %{
+             "LC_FLY_CLIENT_INTERACTIVE" => "true",
+             "LC_FLY_CLIENT_PARENT" => "node"
+           }
+
+    assert ClientSignals.ssh_set_env_option(signals) ==
+             "SetEnv=LC_FLY_CLIENT_INTERACTIVE=true LC_FLY_CLIENT_PARENT=node"
+  end
+
   test "operator follows shared fixtures" do
     for case <- fixture("operator-fixtures.json") do
       assert ClientSignals.operator(case["signals"]) == case["want"], case["name"]

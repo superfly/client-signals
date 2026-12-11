@@ -111,3 +111,41 @@ func TestClassifySSHEnv_SharedFixtures(t *testing.T) {
 		})
 	}
 }
+
+type fakeSSHRequestSession struct {
+	fakeSSHSession
+	requests []string
+}
+
+func (s *fakeSSHRequestSession) SendRequest(name string, wantReply bool, payload []byte) (bool, error) {
+	if name != "env" || wantReply {
+		return false, errors.New("unexpected request")
+	}
+	s.requests = append(s.requests, string(payload))
+
+	return false, nil
+}
+
+func TestApplySSHEnv_SendsEnvRequestsWithoutWaitingForReplies(t *testing.T) {
+	signals := Signals{Interactive: true, Parent: "shell"}
+	session := &fakeSSHRequestSession{fakeSSHSession: fakeSSHSession{env: map[string]string{}}}
+
+	if err := signals.ApplySSHEnv(session); err != nil {
+		t.Fatalf("ApplySSHEnv() error = %v", err)
+	}
+	if len(session.attempt) != 0 {
+		t.Fatalf("Setenv called %d times, want 0 when SendRequest is available", len(session.attempt))
+	}
+	want := []string{
+		"\x00\x00\x00\x19LC_FLY_CLIENT_INTERACTIVE\x00\x00\x00\x04true",
+		"\x00\x00\x00\x14LC_FLY_CLIENT_PARENT\x00\x00\x00\x05shell",
+	}
+	if len(session.requests) != len(want) {
+		t.Fatalf("requests = %q, want %q", session.requests, want)
+	}
+	for i := range want {
+		if session.requests[i] != want[i] {
+			t.Fatalf("request %d = %q, want %q", i, session.requests[i], want[i])
+		}
+	}
+}

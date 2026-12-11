@@ -1,6 +1,7 @@
 package clientsignals
 
 import (
+	"encoding/binary"
 	"errors"
 	"strconv"
 	"strings"
@@ -69,7 +70,9 @@ func (s Signals) SSHEnvWithPrefix(prefix string) map[string]string {
 
 // SSHSetEnvOption returns an OpenSSH option, for `ssh -o <value>`, that sends
 // the variables from SSHEnv. SetEnv (OpenSSH 7.8+) sends them whatever the
-// client's SendEnv configuration says. Every value is a finite token or a
+// client's SendEnv configuration says. Clients older than 7.8 reject the
+// option and fail the whole command, so callers must check the client's
+// version (ssh -V) before passing it. Every value is a finite token or a
 // sanitized agent name, so none needs quoting.
 func (s Signals) SSHSetEnvOption() string {
 	return s.SSHSetEnvOptionWithPrefix(DefaultHeaderPrefix)
@@ -92,24 +95,59 @@ type SSHEnvSetter interface {
 	Setenv(name, value string) error
 }
 
+// sshRequestSender is satisfied by *golang.org/x/crypto/ssh.Session.
+type sshRequestSender interface {
+	SendRequest(name string, wantReply bool, payload []byte) (bool, error)
+}
+
 // ApplySSHEnv sends the variables from SSHEnv on session. It must be called
-// before the session's Shell, Run, Start, or RequestSubsystem. A server that
-// rejects a variable does not stop the others from being sent; the rejections
-// are returned joined, and callers will usually ignore them.
+// before the session's Shell, Run, Start, or RequestSubsystem.
+//
+// When session also has SendRequest (as *ssh.Session does), each variable is
+// sent as an env request with want_reply=false, so applying them costs no
+// round trips; a server's rejections are then not reported. Otherwise each
+// Setenv is called in turn, which for a library that waits for each reply
+// costs one round trip per variable. A server that rejects a variable does not
+// stop the others from being sent; the rejections are returned joined, and
+// callers will usually ignore them.
 func (s Signals) ApplySSHEnv(session SSHEnvSetter) error {
 	return s.ApplySSHEnvWithPrefix(session, DefaultHeaderPrefix)
 }
 
 // ApplySSHEnvWithPrefix is like ApplySSHEnv but with a custom prefix.
 func (s Signals) ApplySSHEnvWithPrefix(session SSHEnvSetter, prefix string) error {
+	pairs := sshEnvPairs(prefix, s)
+
+	if sender, ok := session.(sshRequestSender); ok {
+		for _, pair := range pairs {
+			if _, err := sender.SendRequest("env", false, sshEnvPayload(pair[0], pair[1])); err != nil {
+				return err
+			}
+		}
+
+		return nil
+	}
+
 	var errs []error
-	for _, pair := range sshEnvPairs(prefix, s) {
+	for _, pair := range pairs {
 		if err := session.Setenv(pair[0], pair[1]); err != nil {
 			errs = append(errs, err)
 		}
 	}
 
 	return errors.Join(errs...)
+}
+
+// sshEnvPayload encodes an RFC 4254 §6.4 env request payload: the name and
+// the value, each as an SSH string (uint32 length, then the bytes).
+func sshEnvPayload(name, value string) []byte {
+	payload := make([]byte, 0, 8+len(name)+len(value))
+	payload = binary.BigEndian.AppendUint32(payload, uint32(len(name)))
+	payload = append(payload, name...)
+	payload = binary.BigEndian.AppendUint32(payload, uint32(len(value)))
+	payload = append(payload, value...)
+
+	return payload
 }
 
 // ClassifySSHEnv is ClassifyRequestHeaders for an SSH session: it reads

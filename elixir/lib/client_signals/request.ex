@@ -52,13 +52,17 @@ defmodule ClientSignals.Request do
 
   Reads `LC_FLY_CLIENT_INTERACTIVE`, `LC_FLY_CLIENT_AGENT`, and
   `LC_FLY_CLIENT_CI` and returns the same bounded labels as `classify/3`.
-  Environment names are case-sensitive. See `spec/ssh-env.md`.
+  `env` is a map of variable name to value. Environment names are
+  case-sensitive. See `spec/ssh-env.md`.
   """
   def classify_ssh_env(env) when is_map(env) do
     classify(
-      Map.get(env, ClientSignals.ssh_env_name("Fly", "INTERACTIVE")),
-      Map.get(env, ClientSignals.ssh_env_name("Fly", "AGENT")),
-      Map.get(env, ClientSignals.ssh_env_name("Fly", "CI"))
+      Map.get(
+        env,
+        ClientSignals.ssh_env_name(ClientSignals.default_header_prefix(), "INTERACTIVE")
+      ),
+      Map.get(env, ClientSignals.ssh_env_name(ClientSignals.default_header_prefix(), "AGENT")),
+      Map.get(env, ClientSignals.ssh_env_name(ClientSignals.default_header_prefix(), "CI"))
     )
   end
 

@@ -123,7 +123,9 @@ module ClientSignals
     end
 
     # An OpenSSH option, for `ssh -o <value>`, that sends ssh_env's variables
-    # whatever the client's SendEnv configuration says (OpenSSH 7.8+).
+    # whatever the client's SendEnv configuration says (OpenSSH 7.8+). Older
+    # clients reject the option and fail the whole command, so check the
+    # client's version (ssh -V) first.
     def ssh_set_env_option(prefix: DEFAULT_HEADER_PREFIX)
       "SetEnv=" + ssh_env_pairs(prefix).map { |name, value| "#{name}=#{value}" }.join(" ")
     end

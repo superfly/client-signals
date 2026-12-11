@@ -124,6 +124,8 @@ export function sshEnvFor(signals, prefix = DEFAULT_HEADER_PREFIX) {
 
 // sshSetEnvOption returns an OpenSSH option for `ssh -o <value>` that sends the
 // variables from sshEnvFor, whatever the client's SendEnv configuration says.
+// SetEnv needs OpenSSH 7.8+: older clients reject it and fail the whole
+// command, so check the client's version (ssh -V) first.
 export function sshSetEnvOption(signals, prefix = DEFAULT_HEADER_PREFIX) {
   return `SetEnv=${sshEnvPairs(signals, prefix)
     .map(([name, value]) => `${name}=${value}`)

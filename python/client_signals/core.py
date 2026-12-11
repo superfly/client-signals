@@ -130,7 +130,11 @@ def ssh_env_for(signals: Signals | dict[str, Any], prefix: str = DEFAULT_HEADER_
 
 
 def ssh_set_env_option(signals: Signals | dict[str, Any], prefix: str = DEFAULT_HEADER_PREFIX) -> str:
-    """Return an OpenSSH option for ``ssh -o <value>`` that sends ssh_env_for's variables."""
+    """Return an OpenSSH option for ``ssh -o <value>`` that sends ssh_env_for's variables.
+
+    SetEnv needs OpenSSH 7.8+: older clients reject it and fail the whole
+    command, so check the client's version (``ssh -V``) first.
+    """
     return "SetEnv=" + " ".join(f"{name}={value}" for name, value in _ssh_env_pairs(signals, prefix))
 
 

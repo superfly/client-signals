@@ -4,7 +4,7 @@
   {"name": "ci takes precedence and preserves known agent", "env": {"LC_FLY_CLIENT_INTERACTIVE": "false", "LC_FLY_CLIENT_AGENT": "codex", "LC_FLY_CLIENT_AGENT_SOURCE": "env:CODEX_THREAD_ID", "LC_FLY_CLIENT_CI": "true"}, "want": {"operator": "ci", "agent": "codex"}},
   {"name": "ci preserves bounded unknown agent", "env": {"LC_FLY_CLIENT_INTERACTIVE": "0", "LC_FLY_CLIENT_AGENT": "my-agent", "LC_FLY_CLIENT_CI": "1"}, "want": {"operator": "ci", "agent": "other"}},
   {"name": "known agent takes precedence over interactive", "env": {"LC_FLY_CLIENT_INTERACTIVE": "TRUE", "LC_FLY_CLIENT_AGENT": "Claude-Code"}, "want": {"operator": "agent", "agent": "claude-code"}},
-  {"name": "grok plugin manifest headers", "env": {"LC_FLY_CLIENT_INTERACTIVE": "false", "LC_FLY_CLIENT_AGENT": "grok"}, "want": {"operator": "agent", "agent": "grok"}},
+  {"name": "grok is a known agent", "env": {"LC_FLY_CLIENT_INTERACTIVE": "false", "LC_FLY_CLIENT_AGENT": "grok"}, "want": {"operator": "agent", "agent": "grok"}},
   {"name": "unknown sanitized declaration is bounded", "env": {"LC_FLY_CLIENT_INTERACTIVE": "false", "LC_FLY_CLIENT_AGENT": "my-agent"}, "want": {"operator": "agent", "agent": "other"}},
   {"name": "invalid agent is ignored", "env": {"LC_FLY_CLIENT_INTERACTIVE": "false", "LC_FLY_CLIENT_AGENT": "bad agent value"}, "want": {"operator": "automated_unattributed", "agent": "none"}},
   {"name": "interactive without ci or agent", "env": {"LC_FLY_CLIENT_INTERACTIVE": "t"}, "want": {"operator": "interactive", "agent": "none"}},
@@ -17,6 +17,6 @@
   {"name": "header-style names are not ssh env names", "env": {"Fly-Client-Interactive": "true", "Fly-Client-Agent": "codex"}, "want": {"operator": "uninstrumented", "agent": "none"}},
   {"name": "env names are case-sensitive", "env": {"lc_fly_client_interactive": "true", "LC_FLY_CLIENT_AGENT": "codex"}, "want": {"operator": "uninstrumented", "agent": "none"}},
   {"name": "unrelated locale variables are ignored", "env": {"LANG": "en_US.UTF-8", "LC_ALL": "C", "LC_FLY_CLIENT_INTERACTIVE": "true"}, "want": {"operator": "interactive", "agent": "none"}},
-  {"name": "agent declared through openssh SetEnv", "env": {"LC_FLY_CLIENT_INTERACTIVE": "false", "LC_FLY_CLIENT_AGENT": "claude-code"}, "want": {"operator": "agent", "agent": "claude-code"}},
+  {"name": "variables of the spec self-declaration command", "env": {"LC_FLY_CLIENT_INTERACTIVE": "false", "LC_FLY_CLIENT_AGENT": "claude-code"}, "want": {"operator": "agent", "agent": "claude-code"}},
   {"name": "no env at all", "env": {}, "want": {"operator": "uninstrumented", "agent": "none"}}
 ]

@@ -127,7 +127,8 @@ defmodule ClientSignals do
   @doc """
   Returns an OpenSSH option, for `ssh -o <value>`, that sends the variables
   from `ssh_env_for/2`. `SetEnv` (OpenSSH 7.8+) sends them whatever the
-  client's `SendEnv` configuration says.
+  client's `SendEnv` configuration says. Older clients reject the option and
+  fail the whole command, so check the client's version (`ssh -V`) first.
   """
   def ssh_set_env_option(signals, prefix \\ @default_header_prefix) do
     assignments =
@@ -150,10 +151,10 @@ defmodule ClientSignals do
     }
 
     values =
-      if field(signals, :agent) != "" do
+      if field(signals, :agent) not in [nil, ""] do
         values
         |> Map.put("AGENT", field(signals, :agent))
-        |> Map.put("AGENT_SOURCE", field(signals, :agent_source))
+        |> Map.put("AGENT_SOURCE", field(signals, :agent_source) || "")
       else
         values
       end
