@@ -110,6 +110,62 @@ defmodule ClientSignals do
     Map.merge(headers, headers_for(signals, prefix))
   end
 
+  @ssh_env_fields ["INTERACTIVE", "PARENT", "AGENT", "AGENT_SOURCE", "CI"]
+
+  @doc """
+  Returns the `LC_{PREFIX}_CLIENT_*` environment variables describing
+  `signals`, for SSH clients to send with each session's env requests.
+
+  Each variable carries the same value as the matching
+  `{prefix}-Client-*` header. A `-` in the prefix becomes `_`, so `Acme-Corp`
+  gives `LC_ACME_CORP_CLIENT_*`. See `spec/ssh-env.md`.
+  """
+  def ssh_env_for(signals, prefix \\ @default_header_prefix) do
+    signals |> ssh_env_pairs(prefix) |> Map.new()
+  end
+
+  @doc """
+  Returns an OpenSSH option, for `ssh -o <value>`, that sends the variables
+  from `ssh_env_for/2`. `SetEnv` (OpenSSH 7.8+) sends them whatever the
+  client's `SendEnv` configuration says. Older clients reject the option and
+  fail the whole command, so check the client's version (`ssh -V`) first.
+  """
+  def ssh_set_env_option(signals, prefix \\ @default_header_prefix) do
+    assignments =
+      signals
+      |> ssh_env_pairs(prefix)
+      |> Enum.map_join(" ", fn {name, value} -> name <> "=" <> value end)
+
+    "SetEnv=" <> assignments
+  end
+
+  @doc false
+  def ssh_env_name(prefix, field) do
+    "LC_" <> (prefix |> String.replace("-", "_") |> String.upcase()) <> "_CLIENT_" <> field
+  end
+
+  defp ssh_env_pairs(signals, prefix) do
+    values = %{
+      "INTERACTIVE" => field(signals, :interactive) |> to_string(),
+      "PARENT" => field(signals, :parent)
+    }
+
+    values =
+      if field(signals, :agent) not in [nil, ""] do
+        values
+        |> Map.put("AGENT", field(signals, :agent))
+        |> Map.put("AGENT_SOURCE", field(signals, :agent_source) || "")
+      else
+        values
+      end
+
+    values = if field(signals, :ci), do: Map.put(values, "CI", "true"), else: values
+
+    for name <- @ssh_env_fields, Map.has_key?(values, name) do
+      {ssh_env_name(prefix, name), Map.fetch!(values, name)}
+    end
+  end
+
   def user_agent_suffix(signals) do
     suffix = "interactive=#{field(signals, :interactive)}; parent=#{field(signals, :parent)}"
 

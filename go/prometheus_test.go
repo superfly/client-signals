@@ -107,3 +107,34 @@ func TestRequestCounterObserveMCPDoesNotObserveUntrackedRoute(t *testing.T) {
 		t.Fatalf("metric count = %d, want 0", got)
 	}
 }
+
+func TestRequestCounterObserveSSH(t *testing.T) {
+	t.Parallel()
+
+	counter := NewRequestCounter("sprites", []string{"/v1"})
+	registry := prometheus.NewPedanticRegistry()
+	registry.MustRegister(counter)
+
+	agentEnv := map[string]string{"LC_FLY_CLIENT_INTERACTIVE": "false", "LC_FLY_CLIENT_AGENT": "codex"}
+	if !counter.ObserveSSH(SSHRouteShell, agentEnv) {
+		t.Fatal("ObserveSSH(shell) = false, want true")
+	}
+	if !counter.ObserveSSH(SSHRouteSubsystem+"/sftp", nil) {
+		t.Fatal("ObserveSSH(subsystem/sftp) = false, want true")
+	}
+	for _, route := range []string{"shell", "SSH exec ls -la", "SSH subsystem/", "GET /v1/apps"} {
+		if counter.ObserveSSH(route, agentEnv) {
+			t.Fatalf("ObserveSSH(%q) = true, want false", route)
+		}
+	}
+
+	const want = `
+# HELP fly_client_signals_requests_total Requests classified by coarse client signals
+# TYPE fly_client_signals_requests_total counter
+fly_client_signals_requests_total{agent="codex",operator="agent",route="SSH shell",service="sprites"} 1
+fly_client_signals_requests_total{agent="none",operator="uninstrumented",route="SSH subsystem/sftp",service="sprites"} 1
+`
+	if err := testutil.GatherAndCompare(registry, strings.NewReader(want), RequestMetricName); err != nil {
+		t.Fatal(err)
+	}
+}

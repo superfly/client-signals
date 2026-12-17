@@ -26,9 +26,11 @@ blocking, rate-limiting, or auth decisions.
   guidance.
 
 The language packages intentionally expose the same library-only surface:
-detect signals once, build/apply `{prefix}-Client-*` headers, and build the
-client-signals User-Agent suffix. See each package README for language
-specific installation, API names, and examples.
+detect signals once, build/apply `{prefix}-Client-*` headers, build the
+client-signals User-Agent suffix, and build the matching
+`LC_{PREFIX}_CLIENT_*` variables and OpenSSH `SetEnv` option for SSH
+sessions. See each package README for language specific installation, API
+names, and examples.
 
 The Go and Elixir packages also expose server-side helpers that classify
 incoming headers into bounded metric-label values. The Go package provides the
@@ -61,6 +63,9 @@ All implementations must preserve these invariants:
   HTTP request.
 - Header prefix defaults to `Fly`, producing names like
   `Fly-Client-Interactive` and `Fly-Client-Parent`.
+- SSH sessions carry the same signals as `LC_FLY_CLIENT_*` environment
+  variables, classified and counted like HTTP requests. See
+  [spec/ssh-env.md](spec/ssh-env.md).
 
 ## Development
 

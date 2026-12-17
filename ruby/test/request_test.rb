@@ -16,6 +16,15 @@ class ClientSignalsRequestTest < Minitest::Test
     end
   end
 
+  def test_classify_ssh_env_matches_the_shared_fixtures
+    fixture("ssh-env-classification-fixtures.json").each do |f|
+      got = Request.classify_ssh_env(f["env"])
+
+      assert_equal f["want"]["operator"], got[:operator], f["name"]
+      assert_equal f["want"]["agent"], got[:agent], f["name"]
+    end
+  end
+
   def test_mcp_client_labels_match_the_shared_spec
     want = fixture("mcp-clients.json")["rules"].map { |rule| rule["client"] }.uniq
 
@@ -71,6 +80,27 @@ class ClientSignalsRequestTest < Minitest::Test
     )
 
     assert_equal({ operator: "agent", agent: "claude-code" }, got)
+  end
+
+  INVALID_UTF8 = "\xff".dup.force_encoding(Encoding::UTF_8)
+  INTERACTIVE_ENV = "LC_FLY_CLIENT_INTERACTIVE"
+
+  def test_an_invalidly_encoded_ssh_interactive_value_is_uninstrumented
+    got = Request.classify_ssh_env(INTERACTIVE_ENV => INVALID_UTF8, "LC_FLY_CLIENT_AGENT" => "claude-code")
+
+    assert_equal Request::UNINSTRUMENTED, got
+  end
+
+  def test_an_invalidly_encoded_ssh_agent_value_is_none
+    got = Request.classify_ssh_env(INTERACTIVE_ENV => "1", "LC_FLY_CLIENT_AGENT" => INVALID_UTF8)
+
+    assert_equal({ operator: "interactive", agent: "none" }, got)
+  end
+
+  def test_an_invalidly_encoded_ssh_ci_value_is_not_ci
+    got = Request.classify_ssh_env(INTERACTIVE_ENV => "0", "LC_FLY_CLIENT_CI" => INVALID_UTF8)
+
+    assert_equal({ operator: "automated_unattributed", agent: "none" }, got)
   end
 
   def test_prefix_matching_respects_segment_boundaries

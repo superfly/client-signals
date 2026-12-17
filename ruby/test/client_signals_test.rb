@@ -48,6 +48,20 @@ class ClientSignalsTest < Minitest::Test
     end
   end
 
+  def test_ssh_env_and_set_env_option_match_the_shared_fixtures
+    fixture("header-fixtures.json").each do |f|
+      signals = signals_from_fixture(f["signals"])
+
+      assert_equal f["sshEnv"], signals.ssh_env(prefix: f["prefix"]), f["name"]
+      assert_equal f["sshSetEnvOption"], signals.ssh_set_env_option(prefix: f["prefix"]), f["name"]
+    end
+
+    default = fixture("header-fixtures.json").first
+    signals = signals_from_fixture(default["signals"])
+    assert_equal default["sshEnv"], signals.ssh_env
+    assert_equal default["sshSetEnvOption"], signals.ssh_set_env_option
+  end
+
   def test_apply_headers_merges_into_the_target
     signals = ClientSignals::Signals.new(
       interactive: false, parent: "shell", agent: "", agent_source: "", ci: false

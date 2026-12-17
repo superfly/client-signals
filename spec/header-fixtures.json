@@ -16,7 +16,15 @@
       "Fly-Client-Agent-Source": "env:CLAUDECODE",
       "Fly-Client-CI": "true"
     },
-    "userAgentSuffix": "(interactive=true; parent=node; agent=claude-code)"
+    "userAgentSuffix": "(interactive=true; parent=node; agent=claude-code)",
+    "sshEnv": {
+      "LC_FLY_CLIENT_INTERACTIVE": "true",
+      "LC_FLY_CLIENT_PARENT": "node",
+      "LC_FLY_CLIENT_AGENT": "claude-code",
+      "LC_FLY_CLIENT_AGENT_SOURCE": "env:CLAUDECODE",
+      "LC_FLY_CLIENT_CI": "true"
+    },
+    "sshSetEnvOption": "SetEnv=LC_FLY_CLIENT_INTERACTIVE=true LC_FLY_CLIENT_PARENT=node LC_FLY_CLIENT_AGENT=claude-code LC_FLY_CLIENT_AGENT_SOURCE=env:CLAUDECODE LC_FLY_CLIENT_CI=true"
   },
   {
     "name": "minimal custom prefix",
@@ -32,6 +40,36 @@
       "Acme-Client-Interactive": "false",
       "Acme-Client-Parent": "other"
     },
-    "userAgentSuffix": "(interactive=false; parent=other)"
+    "userAgentSuffix": "(interactive=false; parent=other)",
+    "sshEnv": {
+      "LC_ACME_CLIENT_INTERACTIVE": "false",
+      "LC_ACME_CLIENT_PARENT": "other"
+    },
+    "sshSetEnvOption": "SetEnv=LC_ACME_CLIENT_INTERACTIVE=false LC_ACME_CLIENT_PARENT=other"
+  },
+  {
+    "name": "hyphenated custom prefix",
+    "prefix": "Acme-Corp",
+    "signals": {
+      "interactive": false,
+      "parent": "shell",
+      "agent": "codex",
+      "agentSource": "env:CODEX_THREAD_ID",
+      "ci": false
+    },
+    "headers": {
+      "Acme-Corp-Client-Interactive": "false",
+      "Acme-Corp-Client-Parent": "shell",
+      "Acme-Corp-Client-Agent": "codex",
+      "Acme-Corp-Client-Agent-Source": "env:CODEX_THREAD_ID"
+    },
+    "userAgentSuffix": "(interactive=false; parent=shell; agent=codex)",
+    "sshEnv": {
+      "LC_ACME_CORP_CLIENT_INTERACTIVE": "false",
+      "LC_ACME_CORP_CLIENT_PARENT": "shell",
+      "LC_ACME_CORP_CLIENT_AGENT": "codex",
+      "LC_ACME_CORP_CLIENT_AGENT_SOURCE": "env:CODEX_THREAD_ID"
+    },
+    "sshSetEnvOption": "SetEnv=LC_ACME_CORP_CLIENT_INTERACTIVE=false LC_ACME_CORP_CLIENT_PARENT=shell LC_ACME_CORP_CLIENT_AGENT=codex LC_ACME_CORP_CLIENT_AGENT_SOURCE=env:CODEX_THREAD_ID"
   }
 ]

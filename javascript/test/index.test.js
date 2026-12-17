@@ -10,6 +10,8 @@ import {
   detect,
   detectOnce,
   headersFor,
+  sshEnvFor,
+  sshSetEnvOption,
   isInteractiveFileForTest,
   loadJSONFixture,
   operator,
@@ -47,6 +49,15 @@ test("headersFor and userAgentSuffix follow shared fixtures", () => {
     assert.deepEqual(headersFor(fixture.signals, fixture.prefix), fixture.headers, fixture.name);
     assert.equal(userAgentSuffix(fixture.signals), fixture.userAgentSuffix, fixture.name);
   }
+});
+
+test("sshEnvFor and sshSetEnvOption follow shared fixtures", () => {
+  for (const fixture of headerFixtures) {
+    assert.deepEqual(sshEnvFor(fixture.signals, fixture.prefix), fixture.sshEnv, fixture.name);
+    assert.equal(sshSetEnvOption(fixture.signals, fixture.prefix), fixture.sshSetEnvOption, fixture.name);
+  }
+  assert.deepEqual(sshEnvFor(headerFixtures[0].signals), headerFixtures[0].sshEnv);
+  assert.equal(sshSetEnvOption(headerFixtures[0].signals), headerFixtures[0].sshSetEnvOption);
 });
 
 test("operator follows shared fixtures", () => {

@@ -2,7 +2,6 @@ package clientsignals
 
 import (
 	"net/http"
-	"strconv"
 	"strings"
 )
 
@@ -46,7 +45,17 @@ type RequestClassification struct {
 // Agent is still preserved for CI requests so aggregate metrics can expose the
 // CI+agent overlap.
 func ClassifyRequestHeaders(header http.Header) RequestClassification {
-	interactive, ok := parseRequestBool(header.Get(DefaultHeaderPrefix + "-Client-Interactive"))
+	return classifyRequestValues(
+		header.Get(DefaultHeaderPrefix+"-Client-Interactive"),
+		header.Get(DefaultHeaderPrefix+"-Client-Agent"),
+		header.Get(DefaultHeaderPrefix+"-Client-CI"),
+	)
+}
+
+// classifyRequestValues applies the shared request classification to the raw
+// Interactive, Agent, and CI values, whichever transport carried them.
+func classifyRequestValues(interactiveValue, agentValue, ciValue string) RequestClassification {
+	interactive, ok := parseRequestBool(interactiveValue)
 	if !ok {
 		return RequestClassification{
 			Operator: RequestOperatorUninstrumented,
@@ -54,8 +63,8 @@ func ClassifyRequestHeaders(header http.Header) RequestClassification {
 		}
 	}
 
-	agent := normalizeRequestAgent(header.Get(DefaultHeaderPrefix + "-Client-Agent"))
-	ci, _ := parseRequestBool(header.Get(DefaultHeaderPrefix + "-Client-CI"))
+	agent := normalizeRequestAgent(agentValue)
+	ci, _ := parseRequestBool(ciValue)
 
 	switch {
 	case ci:
@@ -125,14 +134,18 @@ var knownRequestAgents = func() map[string]struct{} {
 	return agents
 }()
 
+// parseRequestBool accepts 1, t, true, 0, f, and false in any letter case,
+// matching the Elixir and Ruby classifiers. strconv.ParseBool is not used
+// because it rejects mixed case such as "TrUe".
 func parseRequestBool(raw string) (bool, bool) {
-	if raw == "" {
+	switch strings.ToLower(strings.TrimSpace(raw)) {
+	case "1", "t", "true":
+		return true, true
+	case "0", "f", "false":
+		return false, true
+	default:
 		return false, false
 	}
-
-	value, err := strconv.ParseBool(strings.TrimSpace(raw))
-
-	return value, err == nil
 }
 
 func matchesRoutePrefix(path string, prefixes []string) bool {

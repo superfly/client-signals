@@ -40,6 +40,10 @@ Node-style objects with `setHeader`.
 - `applyHeaders(target, signals, prefix = "Fly")` writes headers to a
   target.
 - `userAgentSuffix(signals)` returns the client-signals User-Agent token.
+- `sshEnvFor(signals, prefix = "Fly")` returns the `LC_FLY_CLIENT_*`
+  variables for an SSH session's env requests (see `spec/ssh-env.md`).
+- `sshSetEnvOption(signals, prefix = "Fly")` returns the matching OpenSSH
+  `-o SetEnv=...` option value.
 - `operator(signals)` returns `ci`, `agent`, `interactive`, or `unknown`;
   precedence is in that order.
 - `sanitizeInvokedBy(value)` and `classifyParentName(raw)` are exported for

@@ -2,6 +2,7 @@ package clientsignals
 
 import (
 	"net/http"
+	"strings"
 
 	"github.com/prometheus/client_golang/prometheus"
 )
@@ -55,6 +56,33 @@ func (c *RequestCounter) ObserveMCP(req *http.Request, routeTemplate, clientName
 	return c.observe(req, routeTemplate, func() RequestClassification {
 		return ClassifyMCPRequest(req.Header, clientName)
 	})
+}
+
+// SSH session request routes from spec/ssh-env.md. A subsystem the service
+// tracks by name is SSHRouteSubsystem + "/" + name, such as "SSH subsystem/sftp".
+const (
+	SSHRouteShell     = "SSH shell"
+	SSHRouteExec      = "SSH exec"
+	SSHRouteSubsystem = "SSH subsystem"
+)
+
+// ObserveSSH records one SSH session request (shell, exec, or subsystem),
+// classified with ClassifySSHEnv from the variables the client sent. route
+// must be SSHRouteShell, SSHRouteExec, SSHRouteSubsystem, or
+// SSHRouteSubsystem + "/" + a subsystem name the service bounds; any other
+// route records nothing and returns false. Tracked route prefixes do not apply.
+func (c *RequestCounter) ObserveSSH(route string, env map[string]string) bool {
+	switch {
+	case route == SSHRouteShell, route == SSHRouteExec, route == SSHRouteSubsystem:
+	case strings.HasPrefix(route, SSHRouteSubsystem+"/") && len(route) > len(SSHRouteSubsystem)+1:
+	default:
+		return false
+	}
+
+	classification := ClassifySSHEnv(env)
+	c.counter.WithLabelValues(c.service, route, classification.Operator, classification.Agent).Inc()
+
+	return true
 }
 
 func (c *RequestCounter) observe(

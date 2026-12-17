@@ -51,6 +51,18 @@ sig.ApplyHeadersWithPrefix(header, "Acme")
   the User-Agent suffix.
 - `Signals.WrapTransportWithPrefix(http.RoundTripper, string)` wraps with a
   custom header prefix.
+- `Signals.SSHEnv()` / `SSHEnvWithPrefix(string)` return the
+  `LC_FLY_CLIENT_*` variables for an SSH session's env requests (see
+  `spec/ssh-env.md`).
+- `Signals.ApplySSHEnv(SSHEnvSetter)` sends them on anything with a
+  `Setenv(name, value string) error` method, such as `*ssh.Session` from
+  `golang.org/x/crypto/ssh`, before the shell, exec, or subsystem request.
+  A rejected variable does not stop the others.
+- `Signals.SSHSetEnvOption()` / `SSHSetEnvOptionWithPrefix(string)` return
+  the matching OpenSSH `-o SetEnv=...` option value, for callers that run
+  the `ssh` command.
+- `ClassifySSHEnv(map[string]string)` is `ClassifyRequestHeaders` for an SSH
+  session's environment variables.
 - `ClassifyRequestHeaders(http.Header)` returns bounded `operator` and `agent`
   values for server-side metrics. `Fly-Client-Interactive` is the
   instrumentation sentinel; Parent is not used.

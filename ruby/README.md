@@ -38,6 +38,12 @@ signals.apply_headers(request_headers)
 `headers` takes a `prefix:` for callers outside Fly.io, matching
 `ApplyHeadersWithPrefix` in the Go package.
 
+For SSH sessions, `signals.ssh_env` returns the same signals as
+`LC_FLY_CLIENT_*` environment variables to send with the session's env
+requests, and `signals.ssh_set_env_option` the matching OpenSSH
+`-o SetEnv=...` option value. Both take `prefix:` too. See
+`spec/ssh-env.md`.
+
 ## Reading signals
 
 `ClientSignals::Request` implements `spec/request-metrics.md`. Both values it
@@ -60,7 +66,9 @@ ClientSignals::Request.tracked_route("POST", "/v1/apps/:app/machines", "/v1/apps
 `classify_headers` reads the three headers off anything responding to `[]` with
 a canonical header name, which covers a plain `Hash`, Rack's header hash and
 `ActionDispatch::Http::Headers` alike. `classify(interactive, agent, ci)` takes
-the values directly when they come from somewhere else.
+the values directly when they come from somewhere else, and
+`classify_ssh_env(env)` reads the `LC_FLY_CLIENT_*` variables an SSH client
+sent.
 
 ## What is not here
 

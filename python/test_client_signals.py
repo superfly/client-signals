@@ -37,6 +37,18 @@ class ClientSignalsTest(unittest.TestCase):
                 self.assertEqual(client_signals.headers_for(fixture["signals"], fixture["prefix"]), fixture["headers"])
                 self.assertEqual(client_signals.user_agent_suffix(fixture["signals"]), fixture["userAgentSuffix"])
 
+    def test_ssh_env_fixtures(self):
+        for fixture in load_fixture("header-fixtures.json"):
+            with self.subTest(fixture["name"]):
+                self.assertEqual(client_signals.ssh_env_for(fixture["signals"], fixture["prefix"]), fixture["sshEnv"])
+                self.assertEqual(
+                    client_signals.ssh_set_env_option(fixture["signals"], fixture["prefix"]),
+                    fixture["sshSetEnvOption"],
+                )
+        default = load_fixture("header-fixtures.json")[0]
+        self.assertEqual(client_signals.ssh_env_for(default["signals"]), default["sshEnv"])
+        self.assertEqual(client_signals.ssh_set_env_option(default["signals"]), default["sshSetEnvOption"])
+
     def test_operator_fixtures(self):
         for fixture in load_fixture("operator-fixtures.json"):
             with self.subTest(fixture["name"]):
