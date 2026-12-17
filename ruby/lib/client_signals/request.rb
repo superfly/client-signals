@@ -136,9 +136,10 @@ module ClientSignals
 
     # true, false, or nil for a value that is not a supported boolean. The nil
     # case is what separates an uninstrumented request from an instrumented
-    # non-interactive one.
+    # non-interactive one. A value that is not validly encoded, which an SSH
+    # client can send, is not a supported boolean.
     def parse_bool(value)
-      return nil unless value.is_a?(String)
+      return nil unless value.is_a?(String) && value.valid_encoding?
 
       value = value.strip.downcase
       return true if TRUE_VALUES.include?(value)

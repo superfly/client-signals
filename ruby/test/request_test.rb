@@ -82,6 +82,27 @@ class ClientSignalsRequestTest < Minitest::Test
     assert_equal({ operator: "agent", agent: "claude-code" }, got)
   end
 
+  INVALID_UTF8 = "\xff".dup.force_encoding(Encoding::UTF_8)
+  INTERACTIVE_ENV = "LC_FLY_CLIENT_INTERACTIVE"
+
+  def test_an_invalidly_encoded_ssh_interactive_value_is_uninstrumented
+    got = Request.classify_ssh_env(INTERACTIVE_ENV => INVALID_UTF8, "LC_FLY_CLIENT_AGENT" => "claude-code")
+
+    assert_equal Request::UNINSTRUMENTED, got
+  end
+
+  def test_an_invalidly_encoded_ssh_agent_value_is_none
+    got = Request.classify_ssh_env(INTERACTIVE_ENV => "1", "LC_FLY_CLIENT_AGENT" => INVALID_UTF8)
+
+    assert_equal({ operator: "interactive", agent: "none" }, got)
+  end
+
+  def test_an_invalidly_encoded_ssh_ci_value_is_not_ci
+    got = Request.classify_ssh_env(INTERACTIVE_ENV => "0", "LC_FLY_CLIENT_CI" => INVALID_UTF8)
+
+    assert_equal({ operator: "automated_unattributed", agent: "none" }, got)
+  end
+
   def test_prefix_matching_respects_segment_boundaries
     _, tracked = Request.tracked_route("GET", nil, "/v10/apps", ["/v1"])
     refute tracked, "/v1 must not match /v10"

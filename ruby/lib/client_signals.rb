@@ -193,9 +193,10 @@ module ClientSignals
     # Validates and normalizes a self-declared agent name before it is ever put
     # on the wire. Returns [name, true] for a bare tool-name identifier and
     # ["", false] for anything else, which callers should treat as no
-    # declaration rather than emitting a rejected value.
+    # declaration rather than emitting a rejected value. That includes a value
+    # that is not validly encoded, which an SSH client can send.
     def sanitize_invoked_by(value)
-      return ["", false] unless value.is_a?(String)
+      return ["", false] unless value.is_a?(String) && value.valid_encoding?
 
       sanitized = value.strip.downcase
       return ["", false] if sanitized.empty? || sanitized.length > MAX_INVOKED_BY_LEN

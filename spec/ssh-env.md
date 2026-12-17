@@ -74,6 +74,19 @@ Signals are still detected once per process. Sending them is per session.
   Exporting the variables and relying on a `SendEnv LC_*` client
   configuration also works, but only where that configuration is present.
 
+  **Connection sharing breaks both.** When `ssh` reuses an existing
+  `ControlMaster` connection, the new session's `SetEnv` is not sent. The
+  master filters the variables the new client forwards through the
+  master's own `SendEnv` configuration and then applies the master's own
+  `SetEnv` values (OpenSSH 10.2: `mux.c`, `clientloop.c`). A shared session
+  therefore reports the signals of whichever process opened the master, or
+  none at all, so a human and an agent sharing one connection can be
+  counted as the same operator. Where accurate per-session attribution
+  matters, a caller should disable connection sharing for the command, for
+  example with `-o ControlPath=none`, which neither creates nor uses a
+  master. Servers cannot detect a multiplexed session, so this is a known
+  limitation of the counts rather than something classification corrects.
+
 A server may refuse any `env` request. A refusal must never fail the session:
 the session simply arrives uninstrumented.
 
@@ -109,6 +122,9 @@ the results in `ssh-env-classification-fixtures.json`.
   `uninstrumented/none`. Do not infer the operator from a pty request, the
   client version string, or timing: those are useful span attributes, but
   the canonical labels carry only self-reported signals.
+- An SSH client can send arbitrary bytes. A value that is not valid UTF-8 is
+  an invalid declaration for its field, exactly like an unsupported value,
+  and must never raise or interrupt the session.
 - `Parent` and `Agent-Source` do not affect classification and are not
   labels, as for HTTP.
 
